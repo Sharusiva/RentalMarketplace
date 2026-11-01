@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">RentalMarketplace</string>
+    <string name="property_name">Property Name</string>
+    <string name="about_this_property">About this property</string>
 </resources>
