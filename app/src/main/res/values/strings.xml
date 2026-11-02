@@ -3,4 +3,7 @@
     <string name="property_name">Property Name</string>
     <string name="about_this_property">About this property</string>
     <string name="add_property">Add Property</string>
+    <string name="my_listings">My Listings</string>
+    <string name="manage_your_rental_properties">Manage your rental properties</string>
+    <string name="add_new_property">Add New Property</string>
 </resources>

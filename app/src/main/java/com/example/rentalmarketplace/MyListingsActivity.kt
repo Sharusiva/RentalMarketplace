@@ -1,22 +1,23 @@
+
 package com.example.rentalmarketplace
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ListView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
 class MyListingsActivity : AppCompatActivity() {
 
+    // Simulated authenticated landlord for the prototype.
     private val currentUserId = 1
 
     private lateinit var propertyDAO: PropertyDAO
     private lateinit var propertyListView: ListView
-
-    private var properties: List<Property> = emptyList()
+    private lateinit var listingsCount: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,71 +26,14 @@ class MyListingsActivity : AppCompatActivity() {
         propertyDAO = PropertyDAO(this)
 
         propertyListView = findViewById(R.id.myPropertyListView)
+        listingsCount = findViewById(R.id.myListingsCount)
 
-        val addButton = findViewById<Button>(
-            R.id.btnAddProperty
-        )
+        val addButton = findViewById<Button>(R.id.btnAddProperty)
 
         addButton.setOnClickListener {
             startActivity(
                 Intent(this, AddEditPropertyActivity::class.java)
             )
-        }
-
-        // Tap a property to edit.
-        propertyListView.setOnItemClickListener {
-                _, _, position, _ ->
-
-            val selectedProperty = properties[position]
-
-            val intent = Intent(
-                this,
-                AddEditPropertyActivity::class.java
-            )
-
-            intent.putExtra("PROPERTY_ID", selectedProperty.id)
-
-            startActivity(intent)
-        }
-
-        // Long-press a property to delete.
-        propertyListView.setOnItemLongClickListener {
-                _, _, position, _ ->
-
-            val selectedProperty = properties[position]
-
-            AlertDialog.Builder(this)
-                .setTitle("Delete Property")
-                .setMessage(
-                    "Are you sure you want to delete ${selectedProperty.name}?"
-                )
-                .setPositiveButton("Delete") { _, _ ->
-
-                    val deletedRows = propertyDAO.deleteProperty(
-                        selectedProperty.id,
-                        currentUserId
-                    )
-
-                    if (deletedRows > 0) {
-                        Toast.makeText(
-                            this,
-                            "Property deleted",
-                            Toast.LENGTH_SHORT
-                        ).show()
-
-                        loadMyProperties()
-                    } else {
-                        Toast.makeText(
-                            this,
-                            "Delete failed",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
-
-            true
         }
     }
 
@@ -100,18 +44,66 @@ class MyListingsActivity : AppCompatActivity() {
 
     private fun loadMyProperties() {
 
-        properties = propertyDAO.getPropertiesByLandlordId(
+        val properties = propertyDAO.getPropertiesByLandlordId(
             currentUserId
         )
 
-        val displayItems = properties.map {
-            "${it.name}\n${it.city} - $${"%,.2f".format(it.monthlyRent)} / month"
-        }
+        listingsCount.text = "${properties.size} properties"
 
-        propertyListView.adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_list_item_1,
-            displayItems
+        val adapter = PropertyAdapter(
+            context = this,
+            properties = properties,
+            showManagementActions = true,
+
+            onEdit = { property ->
+                val intent = Intent(
+                    this,
+                    AddEditPropertyActivity::class.java
+                )
+
+                intent.putExtra("PROPERTY_ID", property.id)
+                startActivity(intent)
+            },
+
+            onDelete = { property ->
+                confirmDelete(property)
+            }
         )
+
+        propertyListView.adapter = adapter
+    }
+
+    private fun confirmDelete(property: Property) {
+
+        AlertDialog.Builder(this)
+            .setTitle("Delete Property")
+            .setMessage(
+                "Are you sure you want to delete ${property.name}?"
+            )
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Delete") { _, _ ->
+
+                val rowsDeleted = propertyDAO.deleteProperty(
+                    property.id,
+                    currentUserId
+                )
+
+                if (rowsDeleted > 0) {
+                    Toast.makeText(
+                        this,
+                        "Property deleted successfully",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    loadMyProperties()
+                } else {
+                    Toast.makeText(
+                        this,
+                        "Unable to delete property",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            .show()
     }
 }

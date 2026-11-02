@@ -1,10 +1,11 @@
-
 package com.example.rentalmarketplace
 
 import android.os.Bundle
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import coil3.load
 
 class PropertyDetailsActivity : AppCompatActivity() {
 
@@ -32,34 +33,37 @@ class PropertyDetailsActivity : AppCompatActivity() {
             return
         }
 
-        val nameText = findViewById<TextView>(
+        val propertyName = findViewById<TextView>(
             R.id.property_name
         )
 
-        val priceText = findViewById<TextView>(
+        val propertyPrice = findViewById<TextView>(
             R.id.property_price
         )
 
-        val cityText = findViewById<TextView>(
+        val propertyCity = findViewById<TextView>(
             R.id.property_city
         )
 
-        val descriptionText = findViewById<TextView>(
+        val propertyDescription = findViewById<TextView>(
             R.id.property_description
         )
 
-        val imageUrlText = findViewById<TextView>(
-            R.id.property_image_url
+        val propertyImage = findViewById<ImageView>(
+            R.id.property_image
         )
 
-        nameText.text = property.name
+        propertyName.text = property.name
 
-        priceText.text = "$%,.2f / month".format(
+        propertyPrice.text = "$%,.2f / month".format(
             property.monthlyRent
         )
 
-        cityText.text = property.city
-        descriptionText.text = property.description
-        imageUrlText.text = property.imageUrl
+        propertyCity.text = property.city
+
+        propertyDescription.text = property.description
+
+        // Load the remote image URL into the ImageView.
+        propertyImage.load(property.imageUrl)
     }
 }
