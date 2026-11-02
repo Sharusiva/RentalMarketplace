@@ -10,7 +10,7 @@ class PropertyDatabaseHelper(context: Context) :
 
     companion object {
         const val DATABASE_NAME = "rental_marketplace.db"
-        const val DATABASE_VERSION = 2
+        const val DATABASE_VERSION = 3
         const val TABLE_PROPERTIES = "properties"
     }
 
@@ -60,5 +60,14 @@ class PropertyDatabaseHelper(context: Context) :
                 )
             }
         }
+    }
+
+    override fun onDowngrade(
+        db: SQLiteDatabase,
+        oldVersion: Int,
+        newVersion: Int
+    ) {
+        db.execSQL("DROP TABLE IF EXISTS $TABLE_PROPERTIES")
+        onCreate(db)
     }
 }
