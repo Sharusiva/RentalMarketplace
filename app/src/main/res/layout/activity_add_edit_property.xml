@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#F4F7FB"
     android:fillViewport="true">
 
     <LinearLayout
@@ -15,90 +15,100 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Property Information"
-            android:textSize="26sp"
+            android:textColor="#14253D"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Property Name"
-            android:textStyle="bold"
-            android:layout_marginTop="24dp" />
-
-        <EditText
-            android:id="@+id/editPropertyName"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:hint="Enter property name or address"
-            android:inputType="textCapWords"
-            android:singleLine="true" />
+            android:layout_marginTop="8dp"
+            android:text="Enter the details of your rental listing"
+            android:textColor="#64748B"
+            android:textSize="15sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Property Name / Address"
+            android:textColor="#14253D"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/editPropertyName"
+            style="@style/PropertyFormInput"
+            android:hint="e.g. 27 Lucas Lane"
+            android:inputType="textCapWords" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
             android:text="Monthly Rent"
-            android:textStyle="bold"
-            android:layout_marginTop="20dp" />
+            android:textColor="#14253D"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/editMonthlyRent"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:hint="Enter monthly rent"
+            style="@style/PropertyFormInput"
+            android:hint="e.g. 3000"
             android:inputType="numberDecimal" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
             android:text="City"
-            android:textStyle="bold"
-            android:layout_marginTop="20dp" />
+            android:textColor="#14253D"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/editCity"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:hint="Enter city"
-            android:inputType="textCapWords"
-            android:singleLine="true" />
+            style="@style/PropertyFormInput"
+            android:hint="e.g. Ajax"
+            android:inputType="textCapWords" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Description"
-            android:textStyle="bold"
-            android:layout_marginTop="20dp" />
+            android:layout_marginTop="20dp"
+            android:text="Property Description"
+            android:textColor="#14253D"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/editDescription"
-            android:layout_width="match_parent"
+            style="@style/PropertyFormInput"
             android:layout_height="120dp"
-            android:hint="Describe the property"
-            android:inputType="textMultiLine"
             android:gravity="top|start"
-            android:padding="12dp" />
+            android:hint="Bedrooms, bathrooms, amenities..."
+            android:inputType="textMultiLine" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Image URL"
-            android:textStyle="bold"
-            android:layout_marginTop="20dp" />
+            android:layout_marginTop="20dp"
+            android:text="Property Image URL"
+            android:textColor="#14253D"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/editImageUrl"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:hint="https://example.com/property.jpg"
-            android:inputType="textUri"
-            android:singleLine="true" />
+            style="@style/PropertyFormInput"
+            android:hint="https://example.com/image.jpg"
+            android:inputType="textUri" />
 
         <Button
             android:id="@+id/btnSaveProperty"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
+            android:layout_marginTop="32dp"
+            android:backgroundTint="#2563EB"
             android:text="Save Property"
-            android:layout_marginTop="32dp" />
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
 
     </LinearLayout>
 
