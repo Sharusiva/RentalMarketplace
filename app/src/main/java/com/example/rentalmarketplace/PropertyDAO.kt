@@ -33,7 +33,7 @@ class PropertyDAO(context: Context) {
             ),
             imageUrl = cursor.getString(
                 cursor.getColumnIndexOrThrow("imageUrl")
-            )
+            ) ?: ""
         )
     }
 
@@ -68,6 +68,30 @@ class PropertyDAO(context: Context) {
             ORDER BY id DESC
             """.trimIndent(),
             null
+        )
+
+        cursor.use {
+            while (it.moveToNext()) {
+                properties.add(cursorToProperty(it))
+            }
+        }
+
+        return properties
+    }
+
+    // READ: Search properties by keyword (name, city, or description).
+    fun searchProperties(query: String): List<Property> {
+        val properties = mutableListOf<Property>()
+        val db = dbHelper.readableDatabase
+        val searchQuery = "%$query%"
+
+        val cursor = db.rawQuery(
+            """
+            SELECT * FROM ${PropertyDatabaseHelper.TABLE_PROPERTIES}
+            WHERE name LIKE ? OR city LIKE ? OR description LIKE ?
+            ORDER BY id DESC
+            """.trimIndent(),
+            arrayOf(searchQuery, searchQuery, searchQuery)
         )
 
         cursor.use {

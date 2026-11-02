@@ -81,7 +81,7 @@ class AddEditPropertyActivity : AppCompatActivity() {
                 existingProperty.description
             )
 
-            imageInput.setText(existingProperty.imageUrl)
+            imageInput.setText(existingProperty.imageUrl ?: "")
 
             saveButton.text = "Update Property"
 
@@ -101,24 +101,39 @@ class AddEditPropertyActivity : AppCompatActivity() {
             val description = descriptionInput.text.toString()
                 .trim()
 
-            val imageUrl = imageInput.text.toString().trim()
+            val imageUrlInput = imageInput.text.toString().trim()
+            val imageUrl = if (imageUrlInput.isEmpty()) {
+                "https://images.unsplash.com/photo-1564013799919-ab600027ffc6"
+            } else {
+                imageUrlInput
+            }
 
-            // Validate the input fields.
-            if (
-                name.isEmpty() ||
-                rent == null ||
-                !rent.isFinite() ||
-                rent <= 0.0 ||
-                city.isEmpty() ||
-                description.isEmpty() ||
-                imageUrl.isEmpty()
-            ) {
-                Toast.makeText(
-                    this,
-                    "Please enter valid property details",
-                    Toast.LENGTH_SHORT
-                ).show()
+            // Validate individual input fields and set errors.
+            if (name.isEmpty()) {
+                nameInput.error = "Property name is required"
+                nameInput.requestFocus()
+                Toast.makeText(this, "Please enter a property name", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
+            if (rent == null || !rent.isFinite() || rent <= 0.0) {
+                rentInput.error = "Valid monthly rent is required"
+                rentInput.requestFocus()
+                Toast.makeText(this, "Please enter a valid monthly rent", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (city.isEmpty()) {
+                cityInput.error = "City is required"
+                cityInput.requestFocus()
+                Toast.makeText(this, "Please enter a city", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (description.isEmpty()) {
+                descriptionInput.error = "Description is required"
+                descriptionInput.requestFocus()
+                Toast.makeText(this, "Please enter a description", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 

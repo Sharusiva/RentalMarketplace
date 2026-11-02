@@ -24,7 +24,7 @@ class PropertyDatabaseHelper(context: Context) :
                 monthlyRent REAL NOT NULL,
                 city TEXT NOT NULL,
                 description TEXT NOT NULL,
-                imageUrl TEXT NOT NULL
+                imageUrl TEXT
             )
             """.trimIndent()
         )

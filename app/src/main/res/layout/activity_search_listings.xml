@@ -46,6 +46,16 @@
         android:textColor="#64748B"
         android:textSize="14sp" />
 
+    <EditText
+        android:id="@+id/searchEditText"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:hint="Search by city, name, or description"
+        android:inputType="text"
+        android:singleLine="true"
+        android:layout_marginTop="16dp"
+        android:padding="12dp" />
+
     <ListView
         android:id="@+id/searchPropertyListView"
         android:layout_width="match_parent"
