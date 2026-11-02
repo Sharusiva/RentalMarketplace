@@ -1,17 +1,48 @@
+
 package com.example.rentalmarketplace
-// Data access object, separates the SQL operations from the UI, knows how to insert and retrieve property records
+
 import android.content.ContentValues
 import android.content.Context
+import android.database.Cursor
 
+// Data Access Object: handles SQLite operations.
 class PropertyDAO(context: Context) {
 
     private val dbHelper = PropertyDatabaseHelper(context)
 
+    // Converts a database row into a Property object.
+    private fun cursorToProperty(cursor: Cursor): Property {
+        return Property(
+            id = cursor.getInt(
+                cursor.getColumnIndexOrThrow("id")
+            ),
+            landlordId = cursor.getInt(
+                cursor.getColumnIndexOrThrow("landlordId")
+            ),
+            name = cursor.getString(
+                cursor.getColumnIndexOrThrow("name")
+            ),
+            monthlyRent = cursor.getDouble(
+                cursor.getColumnIndexOrThrow("monthlyRent")
+            ),
+            city = cursor.getString(
+                cursor.getColumnIndexOrThrow("city")
+            ),
+            description = cursor.getString(
+                cursor.getColumnIndexOrThrow("description")
+            ),
+            imageUrl = cursor.getString(
+                cursor.getColumnIndexOrThrow("imageUrl")
+            )
+        )
+    }
+
+    // CREATE: Add a new property.
     fun insertProperty(property: Property): Long {
         val db = dbHelper.writableDatabase
 
         val values = ContentValues().apply {
-            put("id", property.id)
+            put("landlordId", property.landlordId)
             put("name", property.name)
             put("monthlyRent", property.monthlyRent)
             put("city", property.city)
@@ -26,42 +57,145 @@ class PropertyDAO(context: Context) {
         )
     }
 
+    // READ: Retrieve all properties for Search Listings.
     fun getAllProperties(): List<Property> {
         val properties = mutableListOf<Property>()
         val db = dbHelper.readableDatabase
 
         val cursor = db.rawQuery(
-            "SELECT * FROM ${PropertyDatabaseHelper.TABLE_PROPERTIES} ORDER BY id",
+            """
+            SELECT * FROM ${PropertyDatabaseHelper.TABLE_PROPERTIES}
+            ORDER BY id DESC
+            """.trimIndent(),
             null
         )
 
         cursor.use {
             while (it.moveToNext()) {
-                properties.add(
-                    Property(
-                        id = it.getInt(
-                            it.getColumnIndexOrThrow("id")
-                        ),
-                        name = it.getString(
-                            it.getColumnIndexOrThrow("name")
-                        ),
-                        monthlyRent = it.getDouble(
-                            it.getColumnIndexOrThrow("monthlyRent")
-                        ),
-                        city = it.getString(
-                            it.getColumnIndexOrThrow("city")
-                        ),
-                        description = it.getString(
-                            it.getColumnIndexOrThrow("description")
-                        ),
-                        imageUrl = it.getString(
-                            it.getColumnIndexOrThrow("imageUrl")
-                        )
-                    )
-                )
+                properties.add(cursorToProperty(it))
             }
         }
 
         return properties
+    }
+
+    // READ: Retrieve properties belonging to one landlord.
+    fun getPropertiesByLandlordId(
+        landlordId: Int
+    ): List<Property> {
+
+        val properties = mutableListOf<Property>()
+        val db = dbHelper.readableDatabase
+
+        val cursor = db.rawQuery(
+            """
+            SELECT * FROM ${PropertyDatabaseHelper.TABLE_PROPERTIES}
+            WHERE landlordId = ?
+            ORDER BY id DESC
+            """.trimIndent(),
+            arrayOf(landlordId.toString())
+        )
+
+        cursor.use {
+            while (it.moveToNext()) {
+                properties.add(cursorToProperty(it))
+            }
+        }
+
+        return properties
+    }
+
+    // READ: Retrieve any property for public viewing.
+    fun getPropertyById(propertyId: Int): Property? {
+        val db = dbHelper.readableDatabase
+
+        val cursor = db.rawQuery(
+            """
+            SELECT * FROM ${PropertyDatabaseHelper.TABLE_PROPERTIES}
+            WHERE id = ?
+            """.trimIndent(),
+            arrayOf(propertyId.toString())
+        )
+
+        cursor.use {
+            if (it.moveToFirst()) {
+                return cursorToProperty(it)
+            }
+        }
+
+        return null
+    }
+
+    // READ: Retrieve a property only if the landlord owns it.
+    fun getPropertyForEdit(
+        propertyId: Int,
+        currentUserId: Int
+    ): Property? {
+
+        val db = dbHelper.readableDatabase
+
+        val cursor = db.rawQuery(
+            """
+            SELECT * FROM ${PropertyDatabaseHelper.TABLE_PROPERTIES}
+            WHERE id = ? AND landlordId = ?
+            """.trimIndent(),
+            arrayOf(
+                propertyId.toString(),
+                currentUserId.toString()
+            )
+        )
+
+        cursor.use {
+            if (it.moveToFirst()) {
+                return cursorToProperty(it)
+            }
+        }
+
+        return null
+    }
+
+    // UPDATE: Modify an owned property.
+    fun updateProperty(
+        property: Property,
+        currentUserId: Int
+    ): Int {
+
+        val db = dbHelper.writableDatabase
+
+        val values = ContentValues().apply {
+            put("name", property.name)
+            put("monthlyRent", property.monthlyRent)
+            put("city", property.city)
+            put("description", property.description)
+            put("imageUrl", property.imageUrl)
+        }
+
+        return db.update(
+            PropertyDatabaseHelper.TABLE_PROPERTIES,
+            values,
+            "id = ? AND landlordId = ?",
+            arrayOf(
+                property.id.toString(),
+                currentUserId.toString()
+            )
+        )
+    }
+
+    // DELETE: Remove an owned property.
+    fun deleteProperty(
+        propertyId: Int,
+        currentUserId: Int
+    ): Int {
+
+        val db = dbHelper.writableDatabase
+
+        return db.delete(
+            PropertyDatabaseHelper.TABLE_PROPERTIES,
+            "id = ? AND landlordId = ?",
+            arrayOf(
+                propertyId.toString(),
+                currentUserId.toString()
+            )
+        )
     }
 }

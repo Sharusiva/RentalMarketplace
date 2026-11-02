@@ -1,7 +1,5 @@
+
 package com.example.rentalmarketplace
-/*
- The responsibility of the helper is to manage the database structure and lifecycle, knows how to create teh Db
- */
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
@@ -12,23 +10,24 @@ class PropertyDatabaseHelper(context: Context) :
 
     companion object {
         const val DATABASE_NAME = "rental_marketplace.db"
-        const val DATABASE_VERSION = 1
+        const val DATABASE_VERSION = 2
         const val TABLE_PROPERTIES = "properties"
     }
 
     override fun onCreate(db: SQLiteDatabase) {
-        val createTable = """
+        db.execSQL(
+            """
             CREATE TABLE $TABLE_PROPERTIES (
-                id INTEGER PRIMARY KEY,
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                landlordId INTEGER NOT NULL DEFAULT 1,
                 name TEXT NOT NULL,
                 monthlyRent REAL NOT NULL,
                 city TEXT NOT NULL,
                 description TEXT NOT NULL,
                 imageUrl TEXT NOT NULL
             )
-        """.trimIndent()
-
-        db.execSQL(createTable)
+            """.trimIndent()
+        )
     }
 
     override fun onUpgrade(
@@ -36,6 +35,30 @@ class PropertyDatabaseHelper(context: Context) :
         oldVersion: Int,
         newVersion: Int
     ) {
-        // Add schema migration logic when needed.
+        if (oldVersion < 2) {
+
+            var hasLandlordId = false
+
+            db.rawQuery(
+                "PRAGMA table_info($TABLE_PROPERTIES)",
+                null
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    if (cursor.getString(1) == "landlordId") {
+                        hasLandlordId = true
+                        break
+                    }
+                }
+            }
+
+            if (!hasLandlordId) {
+                db.execSQL(
+                    """
+                    ALTER TABLE $TABLE_PROPERTIES
+                    ADD COLUMN landlordId INTEGER NOT NULL DEFAULT 1
+                    """.trimIndent()
+                )
+            }
+        }
     }
 }

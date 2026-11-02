@@ -1,43 +1,65 @@
+
 package com.example.rentalmarketplace
 
 import android.os.Bundle
-import android.widget.ImageView
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import android.widget.TextView
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 
 class PropertyDetailsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContentView(R.layout.property_detail)
 
-        val propertyName = findViewById<TextView>(R.id.property_name)
-        val propertyPrice = findViewById<TextView>(R.id.property_price)
-        val propertyCity = findViewById<TextView>(R.id.property_city)
-        val propertyDescription = findViewById<TextView>(R.id.property_description)
-        val propertyImage = findViewById<ImageView>(R.id.property_image)
+        val propertyDAO = PropertyDAO(this)
 
-        // Retrieve data passed from MainActivity
-        val name = intent.getStringExtra("PROPERTY_NAME")
-            ?: "Unknown Property"
+        val propertyId = intent.getIntExtra(
+            "PROPERTY_ID",
+            -1
+        )
 
-        val price = intent.getDoubleExtra("PROPERTY_PRICE", 0.0)
+        val property = propertyDAO.getPropertyById(propertyId)
 
-        val city = intent.getStringExtra("PROPERTY_CITY")
-            ?: "Unknown City"
+        if (property == null) {
+            Toast.makeText(
+                this,
+                "Property not found",
+                Toast.LENGTH_SHORT
+            ).show()
 
-        val description = intent.getStringExtra("PROPERTY_DESCRIPTION")
-            ?: "No description available"
+            finish()
+            return
+        }
 
-        // Update the UI
-        propertyName.text = name
-        propertyPrice.text = "$%,.2f / month".format(price)
-        propertyCity.text = city
-        propertyDescription.text = description
+        val nameText = findViewById<TextView>(
+            R.id.property_name
+        )
+
+        val priceText = findViewById<TextView>(
+            R.id.property_price
+        )
+
+        val cityText = findViewById<TextView>(
+            R.id.property_city
+        )
+
+        val descriptionText = findViewById<TextView>(
+            R.id.property_description
+        )
+
+        val imageUrlText = findViewById<TextView>(
+            R.id.property_image_url
+        )
+
+        nameText.text = property.name
+
+        priceText.text = "$%,.2f / month".format(
+            property.monthlyRent
+        )
+
+        cityText.text = property.city
+        descriptionText.text = property.description
+        imageUrlText.text = property.imageUrl
     }
-
 }
