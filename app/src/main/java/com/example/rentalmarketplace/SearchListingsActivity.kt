@@ -84,4 +84,8 @@ class SearchListingsActivity : AppCompatActivity() {
             startActivity(intent)
         }
     }
+    override fun onSupportNavigateUp(): Boolean {
+    finish()
+    return true
+}
 }
