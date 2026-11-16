@@ -12,6 +12,9 @@ class AddEditPropertyActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_edit_property)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+
+        supportActionBar?.title = if (intent.getIntExtra("PROPERTY_ID", -1) != -1) "Edit Property" else "Add Property"
 
         val nameInput = findViewById<EditText>(
             R.id.editPropertyName
@@ -179,4 +182,8 @@ class AddEditPropertyActivity : AppCompatActivity() {
             }
         }
     }
+    override fun onSupportNavigateUp(): Boolean {
+    finish()
+    return true
+}
 }
