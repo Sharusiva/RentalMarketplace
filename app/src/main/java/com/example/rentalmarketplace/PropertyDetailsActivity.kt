@@ -12,6 +12,8 @@ class PropertyDetailsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.property_detail)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.title = "Property Details"
 
         val propertyDAO = PropertyDAO(this)
 
