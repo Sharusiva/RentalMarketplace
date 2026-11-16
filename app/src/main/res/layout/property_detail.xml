@@ -87,6 +87,13 @@
                 android:textColor="#475569"
                 android:textSize="16sp"
                 android:lineSpacingExtra="5dp" />
+            <Button
+    android:id="@+id/btnBack"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="← Back"
+    android:layout_margin="16dp"
+    style="@style/Widget.AppCompat.Button.Borderless" />
 
         </LinearLayout>
 
