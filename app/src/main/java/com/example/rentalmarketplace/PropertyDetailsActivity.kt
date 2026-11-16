@@ -68,4 +68,8 @@ class PropertyDetailsActivity : AppCompatActivity() {
         // Load the remote image URL into the ImageView.
         propertyImage.load(property.imageUrl)
     }
+    override fun onSupportNavigateUp(): Boolean {
+    finish()
+    return true
+}
 }
