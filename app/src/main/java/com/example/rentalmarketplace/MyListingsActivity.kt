@@ -22,6 +22,8 @@ class MyListingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_my_listings)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.title = "My Listings"
 
         propertyDAO = PropertyDAO(this)
 
@@ -106,4 +108,8 @@ class MyListingsActivity : AppCompatActivity() {
             }
             .show()
     }
+    override fun onSupportNavigateUp(): Boolean {
+    finish()
+    return true
+}
 }
