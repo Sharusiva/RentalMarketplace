@@ -22,6 +22,8 @@ class SearchListingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_search_listings)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.title = "Search Listings"
 
         propertyDAO = PropertyDAO(this)
 
