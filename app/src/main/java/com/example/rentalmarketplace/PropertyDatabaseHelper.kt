@@ -10,8 +10,9 @@ class PropertyDatabaseHelper(context: Context) :
 
     companion object {
         const val DATABASE_NAME = "rental_marketplace.db"
-        const val DATABASE_VERSION = 2
+        const val DATABASE_VERSION = 5
         const val TABLE_PROPERTIES = "properties"
+        const val TABLE_USERS = "users"
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -24,9 +25,25 @@ class PropertyDatabaseHelper(context: Context) :
                 monthlyRent REAL NOT NULL,
                 city TEXT NOT NULL,
                 description TEXT NOT NULL,
-                imageUrl TEXT NOT NULL
+                imageUrl TEXT NOT NULL,
+                latitude REAL NOT NULL DEFAULT 0,
+                longitude REAL NOT NULL DEFAULT 0
             )
             """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            CREATE TABLE $TABLE_USERS (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password TEXT NOT NULL
+            )
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            "INSERT INTO $TABLE_USERS (username, password) VALUES ('admin', '1234')"
         )
     }
 
@@ -59,6 +76,30 @@ class PropertyDatabaseHelper(context: Context) :
                     """.trimIndent()
                 )
             }
+        }
+
+        if (oldVersion < 3) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS $TABLE_USERS (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    username TEXT UNIQUE NOT NULL,
+                    password TEXT NOT NULL
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                "INSERT OR IGNORE INTO $TABLE_USERS (username, password) VALUES ('admin', '1234')"
+            )
+        }
+
+        if (oldVersion < 4) {
+            db.execSQL("DELETE FROM $TABLE_PROPERTIES")
+        }
+
+        if (oldVersion < 5) {
+            db.execSQL("ALTER TABLE $TABLE_PROPERTIES ADD COLUMN latitude REAL NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE $TABLE_PROPERTIES ADD COLUMN longitude REAL NOT NULL DEFAULT 0")
         }
     }
 }

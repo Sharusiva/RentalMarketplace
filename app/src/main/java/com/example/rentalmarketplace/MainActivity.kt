@@ -13,6 +13,8 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_main)
 
+        val userId = intent.getIntExtra("USER_ID", 1)
+
         val searchButton =
             findViewById<Button>(R.id.btnSearchListings)
 
@@ -27,11 +29,24 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
+        val nearbyButton =
+            findViewById<Button>(R.id.btnNearbyListings)
+
+        nearbyButton.setOnClickListener {
+            val intent = Intent(
+                this,
+                NearbyListingsActivity::class.java
+            )
+            startActivity(intent)
+        }
+
         myListingsButton.setOnClickListener {
             val intent = Intent(
                 this,
                 MyListingsActivity::class.java
-            )
+            ).apply {
+                putExtra("USER_ID", userId)
+            }
             startActivity(intent)
         }
     }

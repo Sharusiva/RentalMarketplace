@@ -1,11 +1,15 @@
 
 package com.example.rentalmarketplace
 
+import android.location.Geocoder
 import android.os.Bundle
+import android.util.Log
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import java.io.IOException
+import java.util.Locale
 
 class AddEditPropertyActivity : AppCompatActivity() {
 
@@ -39,8 +43,7 @@ class AddEditPropertyActivity : AppCompatActivity() {
 
         val propertyDAO = PropertyDAO(this)
 
-        // Prototype only: simulated logged-in landlord.
-        val currentUserId = 1
+        val currentUserId = intent.getIntExtra("USER_ID", 1)
 
         // -1 means no property ID was provided.
         val propertyId = intent.getIntExtra(
@@ -122,6 +125,23 @@ class AddEditPropertyActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            var latitude = 0.0
+            var longitude = 0.0
+
+            if (Geocoder.isPresent()) {
+                try {
+                    val geocoder = Geocoder(this, Locale.getDefault())
+                    val locationList = geocoder.getFromLocationName(city, 1)
+
+                    if (!locationList.isNullOrEmpty()) {
+                        latitude = locationList[0].latitude
+                        longitude = locationList[0].longitude
+                    }
+                } catch (e: IOException) {
+                    Log.e("Geocoding", "Network or I/O error", e)
+                }
+            }
+
             val property = Property(
                 id = if (isEditMode) propertyId else 0,
                 landlordId = currentUserId,
@@ -129,7 +149,9 @@ class AddEditPropertyActivity : AppCompatActivity() {
                 monthlyRent = rent,
                 city = city,
                 description = description,
-                imageUrl = imageUrl
+                imageUrl = imageUrl,
+                latitude = latitude,
+                longitude = longitude
             )
 
             if (isEditMode) {

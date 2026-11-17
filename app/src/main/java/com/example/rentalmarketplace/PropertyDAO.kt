@@ -4,6 +4,7 @@ package com.example.rentalmarketplace
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
+import android.location.Location
 
 // Data Access Object: handles SQLite operations.
 class PropertyDAO(context: Context) {
@@ -33,6 +34,12 @@ class PropertyDAO(context: Context) {
             ),
             imageUrl = cursor.getString(
                 cursor.getColumnIndexOrThrow("imageUrl")
+            ),
+            latitude = cursor.getDouble(
+                cursor.getColumnIndexOrThrow("latitude")
+            ),
+            longitude = cursor.getDouble(
+                cursor.getColumnIndexOrThrow("longitude")
             )
         )
     }
@@ -48,6 +55,8 @@ class PropertyDAO(context: Context) {
             put("city", property.city)
             put("description", property.description)
             put("imageUrl", property.imageUrl)
+            put("latitude", property.latitude)
+            put("longitude", property.longitude)
         }
 
         return db.insert(
@@ -77,6 +86,56 @@ class PropertyDAO(context: Context) {
         }
 
         return properties
+    }
+
+    fun getPropertiesNearby(
+        latitude: Double,
+        longitude: Double,
+        radiusKm: Double
+    ): List<Property> {
+
+        val properties = mutableListOf<Property>()
+        val db = dbHelper.readableDatabase
+
+        val latRange = radiusKm / 111.0
+        val lngRange = radiusKm / (111.0 * Math.cos(Math.toRadians(latitude)))
+
+        val cursor = db.rawQuery(
+            """
+            SELECT * FROM ${PropertyDatabaseHelper.TABLE_PROPERTIES}
+            WHERE latitude BETWEEN ? AND ?
+            AND longitude BETWEEN ? AND ?
+            AND NOT (latitude = 0 AND longitude = 0)
+            """.trimIndent(),
+            arrayOf(
+                (latitude - latRange).toString(),
+                (latitude + latRange).toString(),
+                (longitude - lngRange).toString(),
+                (longitude + lngRange).toString()
+            )
+        )
+
+        cursor.use {
+            while (it.moveToNext()) {
+                properties.add(cursorToProperty(it))
+            }
+        }
+
+        val nearby = mutableListOf<Property>()
+        val results = FloatArray(1)
+
+        for (property in properties) {
+            Location.distanceBetween(
+                latitude, longitude,
+                property.latitude, property.longitude,
+                results
+            )
+            if (results[0] <= radiusKm * 1000) {
+                nearby.add(property)
+            }
+        }
+
+        return nearby
     }
 
     // READ: Retrieve properties belonging to one landlord.
@@ -168,6 +227,8 @@ class PropertyDAO(context: Context) {
             put("city", property.city)
             put("description", property.description)
             put("imageUrl", property.imageUrl)
+            put("latitude", property.latitude)
+            put("longitude", property.longitude)
         }
 
         return db.update(
@@ -196,6 +257,16 @@ class PropertyDAO(context: Context) {
                 propertyId.toString(),
                 currentUserId.toString()
             )
+        )
+    }
+
+    // DELETE: Remove all properties from the database.
+    fun deleteAllProperties(): Int {
+        val db = dbHelper.writableDatabase
+        return db.delete(
+            PropertyDatabaseHelper.TABLE_PROPERTIES,
+            null,
+            null
         )
     }
 }
