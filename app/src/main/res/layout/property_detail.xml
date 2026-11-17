@@ -90,6 +90,17 @@
 
         </LinearLayout>
 
+        <!-- Hidden when the viewer owns this listing -->
+        <Button
+            android:id="@+id/btnMessageLandlord"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:backgroundTint="#2563EB"
+            android:text="Message Landlord"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF" />
+
     </LinearLayout>
 
 </ScrollView>

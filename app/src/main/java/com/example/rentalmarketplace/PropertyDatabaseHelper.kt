@@ -10,9 +10,24 @@ class PropertyDatabaseHelper(context: Context, databaseName: String = DATABASE_N
 
     companion object {
         const val DATABASE_NAME = "rental_marketplace.db"
-        const val DATABASE_VERSION = 7
+        const val DATABASE_VERSION = 10
         const val TABLE_PROPERTIES = "properties"
         const val TABLE_USERS = "users"
+        const val TABLE_MESSAGES = "messages"
+
+        // Shared by onCreate and onUpgrade so both build the same table.
+        private const val CREATE_MESSAGES_TABLE = """
+            CREATE TABLE IF NOT EXISTS $TABLE_MESSAGES (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                propertyId INTEGER NOT NULL,
+                senderId INTEGER NOT NULL,
+                receiverId INTEGER NOT NULL,
+                body TEXT NOT NULL,
+                sentAt INTEGER NOT NULL,
+                imageData BLOB,
+                readAt INTEGER
+            )
+        """
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -45,6 +60,7 @@ class PropertyDatabaseHelper(context: Context, databaseName: String = DATABASE_N
             """.trimIndent()
         )
 
+        db.execSQL(CREATE_MESSAGES_TABLE)
     }
 
     override fun onUpgrade(
@@ -102,5 +118,37 @@ class PropertyDatabaseHelper(context: Context, databaseName: String = DATABASE_N
             db.execSQL("ALTER TABLE $TABLE_PROPERTIES ADD COLUMN streetAddress TEXT NOT NULL DEFAULT ''")
             db.execSQL("ALTER TABLE $TABLE_PROPERTIES ADD COLUMN postalCode TEXT NOT NULL DEFAULT ''")
         }
+
+        if (oldVersion < 8) {
+            db.execSQL(CREATE_MESSAGES_TABLE)
+        }
+
+        // A messages table created by the step above already has the
+        // newer columns, so each one is only added when it is missing.
+
+        // Photos in messages.
+        if (oldVersion < 9 && !hasColumn(db, TABLE_MESSAGES, "imageData")) {
+            db.execSQL("ALTER TABLE $TABLE_MESSAGES ADD COLUMN imageData BLOB")
+        }
+
+        // Read receipts: when the receiver opened the message, null if unread.
+        if (oldVersion < 10 && !hasColumn(db, TABLE_MESSAGES, "readAt")) {
+            db.execSQL("ALTER TABLE $TABLE_MESSAGES ADD COLUMN readAt INTEGER")
+        }
+    }
+
+    private fun hasColumn(
+        db: SQLiteDatabase,
+        table: String,
+        column: String
+    ): Boolean {
+        db.rawQuery("PRAGMA table_info($table)", null).use { cursor ->
+            while (cursor.moveToNext()) {
+                if (cursor.getString(1) == column) {
+                    return true
+                }
+            }
+        }
+        return false
     }
 }

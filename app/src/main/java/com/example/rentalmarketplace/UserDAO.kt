@@ -38,4 +38,19 @@ class UserDAO(context: Context) {
         return db.insert(PropertyDatabaseHelper.TABLE_USERS, null, values)
     }
 
+    // Returns the username for a user id, or a placeholder if not found.
+    fun getUsername(userId: Int): String {
+        val db = dbHelper.readableDatabase
+
+        db.rawQuery(
+            "SELECT username FROM ${PropertyDatabaseHelper.TABLE_USERS} WHERE id = ?",
+            arrayOf(userId.toString())
+        ).use {
+            if (it.moveToFirst()) {
+                return it.getString(0)
+            }
+        }
+
+        return "Unknown user"
+    }
 }

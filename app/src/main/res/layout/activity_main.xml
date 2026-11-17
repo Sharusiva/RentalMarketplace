@@ -178,6 +178,43 @@
 
         </LinearLayout>
 
+        <!-- Messages card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_home_card"
+            android:padding="18dp"
+            android:layout_marginTop="18dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Messages"
+                android:textSize="20sp"
+                android:textColor="#14253D"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Chat with landlords and renters about listings."
+                android:textSize="14sp"
+                android:textColor="#64748B"
+                android:layout_marginTop="6dp" />
+
+            <Button
+                android:id="@+id/btnInbox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Open Inbox"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#2563EB"
+                android:layout_marginTop="16dp" />
+
+        </LinearLayout>
+
         <Button
             android:id="@+id/btnLogout"
             android:layout_width="match_parent"
