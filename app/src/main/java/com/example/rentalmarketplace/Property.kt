@@ -7,5 +7,7 @@ data class Property(
     val monthlyRent: Double,
     val city: String,
     val description: String,
-    val imageUrl: String
+    val imageUrl: String,
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0
 )

@@ -105,6 +105,42 @@
 
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_home_card"
+            android:padding="18dp"
+            android:layout_marginTop="18dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Rentals Near Me"
+                android:textSize="20sp"
+                android:textColor="#14253D"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="See listings close to your current location on a map."
+                android:textSize="14sp"
+                android:textColor="#64748B"
+                android:layout_marginTop="6dp" />
+
+            <Button
+                android:id="@+id/btnNearbyListings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="View Map"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#2563EB"
+                android:layout_marginTop="16dp" />
+
+        </LinearLayout>
+
         <!-- My Listings card -->
         <LinearLayout
             android:layout_width="match_parent"
