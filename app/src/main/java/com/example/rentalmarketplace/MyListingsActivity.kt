@@ -12,8 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 
 class MyListingsActivity : AppCompatActivity() {
 
-    // Simulated authenticated landlord for the prototype.
-    private val currentUserId = 1
+    private var currentUserId = 1
 
     private lateinit var propertyDAO: PropertyDAO
     private lateinit var propertyListView: ListView
@@ -23,6 +22,8 @@ class MyListingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_my_listings)
 
+        currentUserId = intent.getIntExtra("USER_ID", 1)
+
         propertyDAO = PropertyDAO(this)
 
         propertyListView = findViewById(R.id.myPropertyListView)
@@ -31,9 +32,10 @@ class MyListingsActivity : AppCompatActivity() {
         val addButton = findViewById<Button>(R.id.btnAddProperty)
 
         addButton.setOnClickListener {
-            startActivity(
-                Intent(this, AddEditPropertyActivity::class.java)
-            )
+            val intent = Intent(this, AddEditPropertyActivity::class.java).apply {
+                putExtra("USER_ID", currentUserId)
+            }
+            startActivity(intent)
         }
     }
 
@@ -59,9 +61,10 @@ class MyListingsActivity : AppCompatActivity() {
                 val intent = Intent(
                     this,
                     AddEditPropertyActivity::class.java
-                )
-
-                intent.putExtra("PROPERTY_ID", property.id)
+                ).apply {
+                    putExtra("PROPERTY_ID", property.id)
+                    putExtra("USER_ID", currentUserId)
+                }
                 startActivity(intent)
             },
 
