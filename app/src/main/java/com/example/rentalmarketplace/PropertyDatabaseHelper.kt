@@ -10,8 +10,9 @@ class PropertyDatabaseHelper(context: Context) :
 
     companion object {
         const val DATABASE_NAME = "rental_marketplace.db"
-        const val DATABASE_VERSION = 2
+        const val DATABASE_VERSION = 4
         const val TABLE_PROPERTIES = "properties"
+        const val TABLE_USERS = "users"
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -27,6 +28,20 @@ class PropertyDatabaseHelper(context: Context) :
                 imageUrl TEXT NOT NULL
             )
             """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            CREATE TABLE $TABLE_USERS (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password TEXT NOT NULL
+            )
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            "INSERT INTO $TABLE_USERS (username, password) VALUES ('admin', '1234')"
         )
     }
 
@@ -59,6 +74,25 @@ class PropertyDatabaseHelper(context: Context) :
                     """.trimIndent()
                 )
             }
+        }
+
+        if (oldVersion < 3) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS $TABLE_USERS (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    username TEXT UNIQUE NOT NULL,
+                    password TEXT NOT NULL
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                "INSERT OR IGNORE INTO $TABLE_USERS (username, password) VALUES ('admin', '1234')"
+            )
+        }
+
+        if (oldVersion < 4) {
+            db.execSQL("DELETE FROM $TABLE_PROPERTIES")
         }
     }
 }
