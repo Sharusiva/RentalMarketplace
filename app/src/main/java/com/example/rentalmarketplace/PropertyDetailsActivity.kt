@@ -1,6 +1,9 @@
 package com.example.rentalmarketplace
 
+import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -89,6 +92,28 @@ class PropertyDetailsActivity : AppCompatActivity() {
             propertyImage.setImageResource(
                 android.R.drawable.ic_menu_gallery
             )
+        }
+
+        // Start (or continue) a conversation with this listing's landlord.
+        val currentUserId = getSharedPreferences("UserSession", MODE_PRIVATE)
+            .getInt("USER_ID", -1)
+
+        val messageButton = findViewById<Button>(R.id.btnMessageLandlord)
+
+        if (currentUserId <= 0 || currentUserId == property.landlordId) {
+            messageButton.visibility = View.GONE
+        } else {
+            messageButton.setOnClickListener {
+                val intent = Intent(
+                    this,
+                    ConversationActivity::class.java
+                ).apply {
+                    putExtra("PROPERTY_ID", property.id)
+                    putExtra("USER_ID", currentUserId)
+                    putExtra("OTHER_USER_ID", property.landlordId)
+                }
+                startActivity(intent)
+            }
         }
 
     }

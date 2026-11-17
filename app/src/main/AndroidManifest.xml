@@ -47,6 +47,15 @@
             android:name=".MainActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".InboxActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ConversationActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>

@@ -9,6 +9,23 @@ import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
 
+    // Set once login is confirmed; -1 means not logged in.
+    private var currentUserId = -1
+
+    // Refresh the unread count each time the user comes back here,
+    // e.g. after reading messages in the inbox.
+    override fun onResume() {
+        super.onResume()
+
+        if (currentUserId <= 0) return
+
+        val unread = MessageDAO(this).getUnreadCount(currentUserId)
+
+        findViewById<Button>(R.id.btnInbox).text =
+            if (unread > 0) "Open Inbox ($unread unread)"
+            else "Open Inbox"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -30,6 +47,8 @@ class MainActivity : AppCompatActivity() {
             finish()
             return
         }
+
+        currentUserId = userId
 
         val searchButton =
             findViewById<Button>(R.id.btnSearchListings)
@@ -60,6 +79,16 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(
                 this,
                 MyListingsActivity::class.java
+            ).apply {
+                putExtra("USER_ID", userId)
+            }
+            startActivity(intent)
+        }
+
+        findViewById<Button>(R.id.btnInbox).setOnClickListener {
+            val intent = Intent(
+                this,
+                InboxActivity::class.java
             ).apply {
                 putExtra("USER_ID", userId)
             }
