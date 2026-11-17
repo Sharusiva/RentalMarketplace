@@ -6,6 +6,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import coil3.load
+import android.graphics.BitmapFactory
 
 class PropertyDetailsActivity : AppCompatActivity() {
 
@@ -63,7 +64,32 @@ class PropertyDetailsActivity : AppCompatActivity() {
 
         propertyDescription.text = property.description
 
-        // Load the remote image URL into the ImageView.
-        propertyImage.load(property.imageUrl)
+
+        val imageBytes = property.imageData
+
+        if (imageBytes != null && imageBytes.isNotEmpty()) {
+
+            // Convert SQLite BLOB bytes back into a Bitmap
+            val bitmap = BitmapFactory.decodeByteArray(
+                imageBytes,
+                0,
+                imageBytes.size
+            )
+
+            propertyImage.setImageBitmap(bitmap)
+
+        } else if (property.imageUrl.isNotEmpty()) {
+
+            // Support older listings that stored image URLs
+            propertyImage.load(property.imageUrl)
+
+        } else {
+
+            // No photo available
+            propertyImage.setImageResource(
+                android.R.drawable.ic_menu_gallery
+            )
+        }
+
     }
 }

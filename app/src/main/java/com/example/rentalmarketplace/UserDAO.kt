@@ -6,15 +6,27 @@ import android.content.Context
 class UserDAO(context: Context) {
     private val dbHelper = PropertyDatabaseHelper(context)
 
-    fun validateUser(username: String, password: String): Boolean {
+    fun loginUser(username: String, password: String): Int? {
+
         val db = dbHelper.readableDatabase
+
         val cursor = db.rawQuery(
-            "SELECT * FROM ${PropertyDatabaseHelper.TABLE_USERS} WHERE username = ? AND password = ?",
+            """
+        SELECT id FROM ${PropertyDatabaseHelper.TABLE_USERS}
+        WHERE username = ? AND password = ?
+        """.trimIndent(),
             arrayOf(username, password)
         )
+
         cursor.use {
-            return it.moveToFirst()
+            if (it.moveToFirst()) {
+                return it.getInt(
+                    it.getColumnIndexOrThrow("id")
+                )
+            }
         }
+
+        return null
     }
 
     fun registerUser(username: String, password: String): Long {
@@ -26,17 +38,4 @@ class UserDAO(context: Context) {
         return db.insert(PropertyDatabaseHelper.TABLE_USERS, null, values)
     }
 
-    fun getUserId(username: String): Int {
-        val db = dbHelper.readableDatabase
-        val cursor = db.rawQuery(
-            "SELECT id FROM ${PropertyDatabaseHelper.TABLE_USERS} WHERE username = ?",
-            arrayOf(username)
-        )
-        cursor.use {
-            if (it.moveToFirst()) {
-                return it.getInt(it.getColumnIndexOrThrow("id"))
-            }
-        }
-        return 1
-    }
 }

@@ -5,12 +5,12 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-class PropertyDatabaseHelper(context: Context) :
-    SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
+class PropertyDatabaseHelper(context: Context, databaseName: String = DATABASE_NAME,) :
+    SQLiteOpenHelper(context, databaseName, null, DATABASE_VERSION) {
 
     companion object {
         const val DATABASE_NAME = "rental_marketplace.db"
-        const val DATABASE_VERSION = 5
+        const val DATABASE_VERSION = 7
         const val TABLE_PROPERTIES = "properties"
         const val TABLE_USERS = "users"
     }
@@ -22,12 +22,15 @@ class PropertyDatabaseHelper(context: Context) :
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 landlordId INTEGER NOT NULL DEFAULT 1,
                 name TEXT NOT NULL,
+                streetAddress TEXT NOT NULL DEFAULT '',
                 monthlyRent REAL NOT NULL,
                 city TEXT NOT NULL,
+                postalCode TEXT NOT NULL DEFAULT '',
                 description TEXT NOT NULL,
                 imageUrl TEXT NOT NULL,
                 latitude REAL NOT NULL DEFAULT 0,
-                longitude REAL NOT NULL DEFAULT 0
+                longitude REAL NOT NULL DEFAULT 0,
+                imageData BLOB
             )
             """.trimIndent()
         )
@@ -42,9 +45,6 @@ class PropertyDatabaseHelper(context: Context) :
             """.trimIndent()
         )
 
-        db.execSQL(
-            "INSERT INTO $TABLE_USERS (username, password) VALUES ('admin', '1234')"
-        )
     }
 
     override fun onUpgrade(
@@ -88,18 +88,19 @@ class PropertyDatabaseHelper(context: Context) :
                 )
                 """.trimIndent()
             )
-            db.execSQL(
-                "INSERT OR IGNORE INTO $TABLE_USERS (username, password) VALUES ('admin', '1234')"
-            )
-        }
-
-        if (oldVersion < 4) {
-            db.execSQL("DELETE FROM $TABLE_PROPERTIES")
         }
 
         if (oldVersion < 5) {
             db.execSQL("ALTER TABLE $TABLE_PROPERTIES ADD COLUMN latitude REAL NOT NULL DEFAULT 0")
             db.execSQL("ALTER TABLE $TABLE_PROPERTIES ADD COLUMN longitude REAL NOT NULL DEFAULT 0")
+        }
+
+        if (oldVersion < 6) {
+            db.execSQL("ALTER TABLE $TABLE_PROPERTIES ADD COLUMN imageData BLOB")
+        }
+        if (oldVersion < 7) {
+            db.execSQL("ALTER TABLE $TABLE_PROPERTIES ADD COLUMN streetAddress TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE $TABLE_PROPERTIES ADD COLUMN postalCode TEXT NOT NULL DEFAULT ''")
         }
     }
 }
