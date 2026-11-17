@@ -198,4 +198,14 @@ class PropertyDAO(context: Context) {
             )
         )
     }
+
+    // DELETE: Remove all properties from the database.
+    fun deleteAllProperties(): Int {
+        val db = dbHelper.writableDatabase
+        return db.delete(
+            PropertyDatabaseHelper.TABLE_PROPERTIES,
+            null,
+            null
+        )
+    }
 }
