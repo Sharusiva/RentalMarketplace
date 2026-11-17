@@ -100,20 +100,24 @@ class NearbyListingsActivity : AppCompatActivity() {
 
     @SuppressLint("MissingPermission")
     private fun getUserLocation() {
-        fusedLocationClient.lastLocation
+        resultCount.text = "Getting your current location..."
+        fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
             .addOnSuccessListener { location: Location? ->
                 if (location != null) {
                     showNearbyListings(location)
                 } else {
-                    fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
-                        .addOnSuccessListener { currentLocation: Location? ->
-                            if (currentLocation != null) {
-                                showNearbyListings(currentLocation)
+                    fusedLocationClient.lastLocation
+                        .addOnSuccessListener { lastLoc: Location? ->
+                            if (lastLoc != null) {
+                                showNearbyListings(lastLoc)
                             } else {
                                 resultCount.text = "Could not get your location"
                             }
                         }
                 }
+            }
+            .addOnFailureListener {
+                resultCount.text = "Failed to get location: ${it.message}"
             }
     }
 
