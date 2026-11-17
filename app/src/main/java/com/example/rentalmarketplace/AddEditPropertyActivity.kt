@@ -39,8 +39,7 @@ class AddEditPropertyActivity : AppCompatActivity() {
 
         val propertyDAO = PropertyDAO(this)
 
-        // Prototype only: simulated logged-in landlord.
-        val currentUserId = 1
+        val currentUserId = intent.getIntExtra("USER_ID", 1)
 
         // -1 means no property ID was provided.
         val propertyId = intent.getIntExtra(
