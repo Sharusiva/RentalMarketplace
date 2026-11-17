@@ -40,6 +40,15 @@ class PropertyDAO(context: Context) {
             ),
             longitude = cursor.getDouble(
                 cursor.getColumnIndexOrThrow("longitude")
+            ),
+            imageData = cursor.getColumnIndexOrThrow("imageData").let { index ->
+                if (cursor.isNull(index)) null else cursor.getBlob(index)
+            },
+            streetAddress = cursor.getString(
+                cursor.getColumnIndexOrThrow("streetAddress")
+            ),
+            postalCode = cursor.getString(
+                cursor.getColumnIndexOrThrow("postalCode")
             )
         )
     }
@@ -57,6 +66,9 @@ class PropertyDAO(context: Context) {
             put("imageUrl", property.imageUrl)
             put("latitude", property.latitude)
             put("longitude", property.longitude)
+            put("imageData", property.imageData)
+            put("streetAddress", property.streetAddress)
+            put("postalCode", property.postalCode)
         }
 
         return db.insert(
@@ -229,6 +241,9 @@ class PropertyDAO(context: Context) {
             put("imageUrl", property.imageUrl)
             put("latitude", property.latitude)
             put("longitude", property.longitude)
+            put("imageData", property.imageData)
+            put("streetAddress", property.streetAddress)
+            put("postalCode", property.postalCode)
         }
 
         return db.update(
@@ -257,16 +272,6 @@ class PropertyDAO(context: Context) {
                 propertyId.toString(),
                 currentUserId.toString()
             )
-        )
-    }
-
-    // DELETE: Remove all properties from the database.
-    fun deleteAllProperties(): Int {
-        val db = dbHelper.writableDatabase
-        return db.delete(
-            PropertyDatabaseHelper.TABLE_PROPERTIES,
-            null,
-            null
         )
     }
 }

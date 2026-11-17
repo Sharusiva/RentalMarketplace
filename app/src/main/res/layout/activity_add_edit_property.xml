@@ -31,15 +31,31 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:text="Property Name / Address"
+            android:text="Property Name"
             android:textColor="#14253D"
             android:textStyle="bold" />
 
         <EditText
             android:id="@+id/editPropertyName"
             style="@style/PropertyFormInput"
-            android:hint="e.g. 27 Lucas Lane"
+            android:hint="e.g. Modern 2 Bed Condo"
             android:inputType="textCapWords" />
+
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Street Address"
+            android:textColor="#14253D"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/editStreetAddress"
+            style="@style/PropertyFormInput"
+            android:hint="e.g. 123 Main Street"
+            android:inputType="textPostalAddress" />
+
 
         <TextView
             android:layout_width="match_parent"
@@ -69,6 +85,23 @@
             android:hint="e.g. Ajax"
             android:inputType="textCapWords" />
 
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Postal Code"
+            android:textColor="#14253D"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/editPostalCode"
+            style="@style/PropertyFormInput"
+            android:hint="e.g. L1S 2B3"
+            android:inputType="textCapCharacters"
+            android:maxLength="7" />
+
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -85,19 +118,63 @@
             android:hint="Bedrooms, bathrooms, amenities..."
             android:inputType="textMultiLine" />
 
+        <!-- Property Photo Section -->
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Property Image URL"
+            android:text="Property Photo"
             android:textColor="#14253D"
             android:textStyle="bold" />
 
-        <EditText
-            android:id="@+id/editImageUrl"
-            style="@style/PropertyFormInput"
-            android:hint="https://example.com/image.jpg"
-            android:inputType="textUri" />
+        <ImageView
+            android:id="@+id/propertyImagePreview"
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_property_card"
+            android:scaleType="centerCrop"
+            android:contentDescription="Property photo preview" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnGallery"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:backgroundTint="#2563EB"
+                android:text="Gallery"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnCamera"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:backgroundTint="#183B71"
+                android:text="Camera"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Choose a photo from your gallery or take a new picture."
+            android:textColor="#64748B"
+            android:textSize="13sp" />
+
+        <!-- Save Property -->
 
         <Button
             android:id="@+id/btnSaveProperty"

@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 
 class MyListingsActivity : AppCompatActivity() {
 
-    private var currentUserId = 1
+    private var currentUserId = -1
 
     private lateinit var propertyDAO: PropertyDAO
     private lateinit var propertyListView: ListView
@@ -22,7 +22,17 @@ class MyListingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_my_listings)
 
-        currentUserId = intent.getIntExtra("USER_ID", 1)
+        currentUserId = intent.getIntExtra("USER_ID", -1)
+        if (currentUserId <= 0) {
+            Toast.makeText(
+                this,
+                "Please log in to continue",
+                Toast.LENGTH_SHORT
+            ).show()
+            startActivity(Intent(this, Login::class.java))
+            finish()
+            return
+        }
 
         propertyDAO = PropertyDAO(this)
 

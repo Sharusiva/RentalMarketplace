@@ -6,4 +6,14 @@
     <string name="my_listings">My Listings</string>
     <string name="manage_your_rental_properties">Manage your rental properties</string>
     <string name="add_new_property">Add New Property</string>
+    <string name="rental_marketplace">Rental Marketplace</string>
+    <string name="create_account">Create Account</string>
+    <string name="welcome_back">Welcome Back</string>
+    <string name="log_in_to_manage_and_explore_rentals">Log in to manage and explore rentals</string>
+    <string name="username">Username</string>
+    <string name="enter_your_username">Enter your username</string>
+    <string name="password">Password</string>
+    <string name="enter_your_password">Enter your password</string>
+    <string name="log_in">Log In</string>
+    <string name="find_your_next_home_with_confidence">Find your next home with confidence</string>
 </resources>
