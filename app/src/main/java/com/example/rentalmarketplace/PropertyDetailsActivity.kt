@@ -113,7 +113,15 @@ class PropertyDetailsActivity : AppCompatActivity() {
                     putExtra("OTHER_USER_ID", property.landlordId)
                 }
                 startActivity(intent)
+
+
             }
+        }
+
+        val btnBack = findViewById<Button>(R.id.btnBack)
+
+        btnBack.setOnClickListener {
+            finish()
         }
 
     }

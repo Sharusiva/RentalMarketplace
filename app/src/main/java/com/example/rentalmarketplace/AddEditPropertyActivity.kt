@@ -368,5 +368,11 @@ class AddEditPropertyActivity : AppCompatActivity() {
 
             }.start()
         }
+
+        val backButton = findViewById<Button>(R.id.btnBack)
+
+        backButton.setOnClickListener {
+            finish()
+        }
     }
 }
