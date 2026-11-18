@@ -29,6 +29,33 @@
             android:scaleType="centerCrop"
             android:visibility="gone" />
 
+        <!-- Only shown for voice messages. Tap to play or stop. -->
+        <LinearLayout
+            android:id="@+id/itemMessageVoice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minWidth="180dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/itemMessageVoicePlay"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Play voice message"
+                android:padding="4dp"
+                android:src="@android:drawable/ic_media_play" />
+
+            <TextView
+                android:id="@+id/itemMessageVoiceLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:textSize="15sp" />
+
+        </LinearLayout>
+
         <TextView
             android:id="@+id/itemMessageBody"
             android:layout_width="wrap_content"

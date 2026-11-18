@@ -15,7 +15,8 @@ class MessageDAO(context: Context) {
     // fetched one at a time with getMessageImage instead.
     private val listColumns = """
         id, propertyId, senderId, receiverId, body, sentAt, readAt,
-        (imageData IS NOT NULL) AS hasImage
+        (imageData IS NOT NULL) AS hasImage,
+        (audioData IS NOT NULL) AS hasAudio, audioDurationMs
     """.trimIndent()
 
     // Converts a database row into a Message object.
@@ -44,7 +45,13 @@ class MessageDAO(context: Context) {
             ) == 1,
             readAt = cursor.getColumnIndexOrThrow("readAt").let {
                 if (cursor.isNull(it)) null else cursor.getLong(it)
-            }
+            },
+            hasAudio = cursor.getInt(
+                cursor.getColumnIndexOrThrow("hasAudio")
+            ) == 1,
+            audioDurationMs = cursor.getLong(
+                cursor.getColumnIndexOrThrow("audioDurationMs")
+            )
         )
     }
 
@@ -88,19 +95,22 @@ class MessageDAO(context: Context) {
         }
     }
 
-    // CREATE: Send a message, with text, a photo, or both.
+    // CREATE: Send a message: text, a photo, a voice recording, or a mix.
     // Returns the new row id, or -1 if rejected.
     fun sendMessage(
         propertyId: Int,
         senderId: Int,
         receiverId: Int,
         body: String,
-        imageData: ByteArray? = null
+        imageData: ByteArray? = null,
+        audioData: ByteArray? = null,
+        audioDurationMs: Long = 0
     ): Long {
 
         val hasImage = imageData != null && imageData.isNotEmpty()
+        val hasAudio = audioData != null && audioData.isNotEmpty()
 
-        if ((body.isBlank() && !hasImage) || senderId == receiverId) {
+        if ((body.isBlank() && !hasImage && !hasAudio) || senderId == receiverId) {
             return -1L
         }
 
@@ -114,6 +124,10 @@ class MessageDAO(context: Context) {
             put("sentAt", System.currentTimeMillis())
             if (hasImage) {
                 put("imageData", imageData)
+            }
+            if (hasAudio) {
+                put("audioData", audioData)
+                put("audioDurationMs", audioDurationMs)
             }
         }
 
@@ -131,6 +145,25 @@ class MessageDAO(context: Context) {
         db.rawQuery(
             """
             SELECT imageData FROM ${PropertyDatabaseHelper.TABLE_MESSAGES}
+            WHERE id = ?
+            """.trimIndent(),
+            arrayOf(messageId.toString())
+        ).use {
+            if (it.moveToFirst() && !it.isNull(0)) {
+                return it.getBlob(0)
+            }
+        }
+
+        return null
+    }
+
+    // READ: The voice recording of one message, or null if it has none.
+    fun getMessageAudio(messageId: Int): ByteArray? {
+        val db = dbHelper.readableDatabase
+
+        db.rawQuery(
+            """
+            SELECT audioData FROM ${PropertyDatabaseHelper.TABLE_MESSAGES}
             WHERE id = ?
             """.trimIndent(),
             arrayOf(messageId.toString())

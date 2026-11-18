@@ -1,7 +1,15 @@
 
 package com.example.rentalmarketplace
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.media.MediaRecorder
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.widget.Button
@@ -13,7 +21,9 @@ import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import java.io.File
 import androidx.core.view.WindowInsetsCompat
 
 // One conversation: the current user and one other user, about one property.
@@ -27,6 +37,41 @@ class ConversationActivity : AppCompatActivity() {
     private lateinit var messageListView: ListView
     private lateinit var messageInput: EditText
     private lateinit var attachButton: ImageButton
+    private lateinit var recordButton: ImageButton
+    private lateinit var voicePlayer: VoiceMessagePlayer
+
+    // AUDIO: voice message recording with MediaRecorder (microphone).
+    private var recorder: MediaRecorder? = null
+    private var recordingFile: File? = null
+    private var recordingStartedAt = 0L
+    private val timerHandler = Handler(Looper.getMainLooper())
+
+    // Updates the "Recording 0:05" hint every half second.
+    private val recordingTimer = object : Runnable {
+        override fun run() {
+            val seconds = (SystemClock.elapsedRealtime() - recordingStartedAt) / 1000
+            messageInput.hint = "● Recording %d:%02d · tap mic to send".format(
+                seconds / 60,
+                seconds % 60
+            )
+            timerHandler.postDelayed(this, 500)
+        }
+    }
+
+    // Asks for the microphone the first time; starts recording if granted.
+    private val micPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            startRecording()
+        } else {
+            Toast.makeText(
+                this,
+                "Microphone permission is needed for voice messages",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
 
     // System photo picker: needs no storage permission.
     // The picked photo is sent straight away, with any typed text as caption.
@@ -83,6 +128,11 @@ class ConversationActivity : AppCompatActivity() {
 
         messageDAO = MessageDAO(this)
 
+        // Redraw the bubbles when a voice message starts or stops playing.
+        voicePlayer = VoiceMessagePlayer(this, messageDAO) {
+            (messageListView.adapter as? MessageAdapter)?.notifyDataSetChanged()
+        }
+
         messageListView = findViewById(R.id.messageListView)
         messageInput = findViewById(R.id.messageInput)
 
@@ -118,6 +168,24 @@ class ConversationActivity : AppCompatActivity() {
                     ActivityResultContracts.PickVisualMedia.ImageOnly
                 )
             )
+        }
+
+        // Tap to start recording, tap again to stop and send.
+        recordButton = findViewById(R.id.btnRecordVoice)
+
+        recordButton.setOnClickListener {
+            if (recorder != null) {
+                stopRecording(send = true)
+            } else if (
+                ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.RECORD_AUDIO
+                ) == PackageManager.PERMISSION_GRANTED
+            ) {
+                startRecording()
+            } else {
+                micPermission.launch(Manifest.permission.RECORD_AUDIO)
+            }
         }
 
         // Keep the compose row above the keyboard and navigation bar.
@@ -176,22 +244,135 @@ class ConversationActivity : AppCompatActivity() {
             context = this,
             messages = messages,
             currentUserId = currentUserId,
-            messageDAO = messageDAO
+            messageDAO = messageDAO,
+            voicePlayer = voicePlayer
         )
 
         messageListView.adapter = adapter
     }
 
-    // CREATE: Save the typed message (and photo, if any),
+    // Starts recording from the microphone into an AAC (.m4a) cache file.
+    private fun startRecording() {
+        voicePlayer.stop()
+
+        val file = File(cacheDir, "voice_recording.m4a")
+
+        val newRecorder =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this)
+            else @Suppress("DEPRECATION") MediaRecorder()
+
+        try {
+            newRecorder.apply {
+                setAudioSource(MediaRecorder.AudioSource.MIC)
+                setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                setAudioSamplingRate(44100)
+                setAudioEncodingBitRate(64000)
+                setMaxDuration(MAX_VOICE_MS)
+                setOutputFile(file.absolutePath)
+
+                // Stop and send automatically at the time limit.
+                setOnInfoListener { _, what, _ ->
+                    if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) {
+                        stopRecording(send = true)
+                    }
+                }
+
+                prepare()
+                start()
+            }
+        } catch (e: Exception) {
+            Log.e("VoiceMessage", "Unable to start recording", e)
+            newRecorder.release()
+            Toast.makeText(
+                this,
+                "Unable to use the microphone",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        recorder = newRecorder
+        recordingFile = file
+        recordingStartedAt = SystemClock.elapsedRealtime()
+
+        // Show that recording is on: red mic, live timer, no typing.
+        recordButton.setColorFilter(Color.parseColor("#DC2626"))
+        recordButton.contentDescription = "Stop recording and send"
+        messageInput.isEnabled = false
+        attachButton.isEnabled = false
+        timerHandler.post(recordingTimer)
+    }
+
+    // Stops recording. When send is true, the clip is saved as a message.
+    private fun stopRecording(send: Boolean) {
+        val activeRecorder = recorder ?: return
+        val durationMs = SystemClock.elapsedRealtime() - recordingStartedAt
+
+        // stop() throws if almost nothing was recorded.
+        val stopped = try {
+            activeRecorder.stop()
+            true
+        } catch (e: RuntimeException) {
+            Log.w("VoiceMessage", "Recording too short", e)
+            false
+        } finally {
+            activeRecorder.release()
+            recorder = null
+        }
+
+        timerHandler.removeCallbacks(recordingTimer)
+        recordButton.setColorFilter(Color.parseColor("#2563EB"))
+        recordButton.contentDescription = "Record a voice message"
+        messageInput.isEnabled = true
+        messageInput.hint = "Type a message"
+        attachButton.isEnabled = true
+
+        val file = recordingFile
+        recordingFile = null
+
+        if (send && stopped && file != null && durationMs >= MIN_VOICE_MS) {
+            sendMessage(
+                audioData = file.readBytes(),
+                audioDurationMs = durationMs,
+                useTypedText = false
+            )
+        } else if (send) {
+            Toast.makeText(
+                this,
+                "Voice message too short",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+
+        file?.delete()
+    }
+
+    // Leaving the screen: stop playback and drop an unfinished recording.
+    override fun onPause() {
+        super.onPause()
+        stopRecording(send = false)
+        voicePlayer.stop()
+    }
+
+    // CREATE: Save the typed message (plus a photo or voice clip, if any),
     // then refresh the conversation.
-    private fun sendMessage(imageData: ByteArray? = null) {
+    private fun sendMessage(
+        imageData: ByteArray? = null,
+        audioData: ByteArray? = null,
+        audioDurationMs: Long = 0,
+        // A voice message is sent on its own; typed text stays in the box.
+        useTypedText: Boolean = true
+    ) {
 
         val rowId = messageDAO.sendMessage(
             propertyId,
             currentUserId,
             otherUserId,
-            messageInput.text.toString().trim(),
-            imageData
+            if (useTypedText) messageInput.text.toString().trim() else "",
+            imageData,
+            audioData,
+            audioDurationMs
         )
 
         if (rowId == -1L) {
@@ -201,8 +382,13 @@ class ConversationActivity : AppCompatActivity() {
                 Toast.LENGTH_SHORT
             ).show()
         } else {
-            messageInput.text.clear()
+            if (useTypedText) messageInput.text.clear()
             loadMessages()
         }
+    }
+
+    companion object {
+        private const val MIN_VOICE_MS = 700L
+        private const val MAX_VOICE_MS = 60_000
     }
 }

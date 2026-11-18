@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Folders the FileProvider may share. The camera app writes recorded
+     video tours into files/videos/ through a content:// Uri. -->
+<paths>
+    <files-path
+        name="videos"
+        path="videos/" />
+</paths>

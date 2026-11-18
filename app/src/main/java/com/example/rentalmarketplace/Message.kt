@@ -10,7 +10,10 @@ data class Message(
     val sentAt: Long,
     val hasImage: Boolean = false,
     // When the receiver opened it; null means not read yet.
-    val readAt: Long? = null
+    val readAt: Long? = null,
+    // Voice message; the audio bytes are fetched separately, like photos.
+    val hasAudio: Boolean = false,
+    val audioDurationMs: Long = 0
 )
 
 // messages in it the current user has not read yet.

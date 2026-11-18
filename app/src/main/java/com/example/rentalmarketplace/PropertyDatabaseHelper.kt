@@ -10,7 +10,7 @@ class PropertyDatabaseHelper(context: Context, databaseName: String = DATABASE_N
 
     companion object {
         const val DATABASE_NAME = "rental_marketplace.db"
-        const val DATABASE_VERSION = 10
+        const val DATABASE_VERSION = 11
         const val TABLE_PROPERTIES = "properties"
         const val TABLE_USERS = "users"
         const val TABLE_MESSAGES = "messages"
@@ -25,7 +25,9 @@ class PropertyDatabaseHelper(context: Context, databaseName: String = DATABASE_N
                 body TEXT NOT NULL,
                 sentAt INTEGER NOT NULL,
                 imageData BLOB,
-                readAt INTEGER
+                readAt INTEGER,
+                audioData BLOB,
+                audioDurationMs INTEGER NOT NULL DEFAULT 0
             )
         """
     }
@@ -45,7 +47,8 @@ class PropertyDatabaseHelper(context: Context, databaseName: String = DATABASE_N
                 imageUrl TEXT NOT NULL,
                 latitude REAL NOT NULL DEFAULT 0,
                 longitude REAL NOT NULL DEFAULT 0,
-                imageData BLOB
+                imageData BLOB,
+                videoPath TEXT NOT NULL DEFAULT ''
             )
             """.trimIndent()
         )
@@ -134,6 +137,17 @@ class PropertyDatabaseHelper(context: Context, databaseName: String = DATABASE_N
         // Read receipts: when the receiver opened the message, null if unread.
         if (oldVersion < 10 && !hasColumn(db, TABLE_MESSAGES, "readAt")) {
             db.execSQL("ALTER TABLE $TABLE_MESSAGES ADD COLUMN readAt INTEGER")
+        }
+
+        // Voice messages: recorded audio (AAC in an MP4 container) and its length.
+        if (oldVersion < 11 && !hasColumn(db, TABLE_MESSAGES, "audioData")) {
+            db.execSQL("ALTER TABLE $TABLE_MESSAGES ADD COLUMN audioData BLOB")
+            db.execSQL("ALTER TABLE $TABLE_MESSAGES ADD COLUMN audioDurationMs INTEGER NOT NULL DEFAULT 0")
+        }
+
+        // Video tours: path of the listing's video file in app storage.
+        if (oldVersion < 11 && !hasColumn(db, TABLE_PROPERTIES, "videoPath")) {
+            db.execSQL("ALTER TABLE $TABLE_PROPERTIES ADD COLUMN videoPath TEXT NOT NULL DEFAULT ''")
         }
     }
 

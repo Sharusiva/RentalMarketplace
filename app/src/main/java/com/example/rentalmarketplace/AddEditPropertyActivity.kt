@@ -8,19 +8,115 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Button
 import android.widget.EditText
+import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import coil3.load
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
 import java.util.Locale
 
 class AddEditPropertyActivity : AppCompatActivity() {
 
     private var selectedImageData: ByteArray? = null
+
+    // Video tour: the path saved with the listing when it was opened, and the
+    // path that will be saved now ("" = no video). Files this screen created
+    // are tracked so unsaved ones can be cleaned up.
+    private var originalVideoPath = ""
+    private var currentVideoPath = ""
+    private val createdVideoPaths = mutableListOf<String>()
+    private var pendingRecording: File? = null
+    private var savedSuccessfully = false
+
+    private lateinit var videoStatus: TextView
+    private lateinit var pickVideoButton: Button
+    private lateinit var recordVideoButton: Button
+    private lateinit var removeVideoButton: Button
+
+    // Choose an existing video. It is copied into app storage on a
+    // background thread because videos can be large.
+    private val videoPicker = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+
+        setVideoButtonsEnabled(false)
+        videoStatus.text = "Adding video…"
+
+        Thread {
+            val path = try {
+                PropertyVideoHelper.copyIntoAppStorage(this, uri)
+            } catch (e: Exception) {
+                Log.e("PropertyVideo", "Unable to copy picked video", e)
+                null
+            }
+
+            runOnUiThread {
+                setVideoButtonsEnabled(true)
+
+                if (path == null) {
+                    Toast.makeText(
+                        this,
+                        "Unable to load video",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    createdVideoPaths.add(path)
+                    currentVideoPath = path
+                }
+
+                showVideoStatus()
+            }
+        }.start()
+    }
+
+    // Record a new video with the device's camera app. It writes straight
+    // into our app storage through the FileProvider Uri.
+    private val videoRecorder = registerForActivityResult(
+        ActivityResultContracts.CaptureVideo()
+    ) { recorded ->
+        val file = pendingRecording ?: return@registerForActivityResult
+        pendingRecording = null
+
+        if (recorded && PropertyVideoHelper.exists(file.absolutePath)) {
+            createdVideoPaths.add(file.absolutePath)
+            currentVideoPath = file.absolutePath
+        } else {
+            file.delete()
+        }
+
+        showVideoStatus()
+    }
+
+    private fun setVideoButtonsEnabled(enabled: Boolean) {
+        pickVideoButton.isEnabled = enabled
+        recordVideoButton.isEnabled = enabled
+        removeVideoButton.isEnabled = enabled
+    }
+
+    private fun fileSizeLabel(path: String): String {
+        val bytes = File(path).length()
+        return if (bytes >= 1024 * 1024) "%.1f MB".format(bytes / (1024.0 * 1024.0))
+        else "${(bytes + 1023) / 1024} KB"
+    }
+
+    private fun showVideoStatus() {
+        val hasVideo = PropertyVideoHelper.exists(currentVideoPath)
+
+        videoStatus.text =
+            if (!hasVideo) "No video tour added"
+            else if (currentVideoPath == originalVideoPath) "🎬 Video tour attached"
+            else "🎬 New video tour ready (${fileSizeLabel(currentVideoPath)}). Save to keep it."
+
+        removeVideoButton.visibility =
+            if (hasVideo) View.VISIBLE else View.GONE
+    }
 
     // Select image from gallery
     private val galleryPicker = registerForActivityResult(
@@ -197,6 +293,9 @@ class AddEditPropertyActivity : AppCompatActivity() {
             postalCodeInput.setText(existingProperty.postalCode)
             descriptionInput.setText(existingProperty.description)
 
+            originalVideoPath = existingProperty.videoPath
+            currentVideoPath = existingProperty.videoPath
+
             // Display saved SQLite image
             val imageBytes = existingProperty.imageData
 
@@ -229,6 +328,46 @@ class AddEditPropertyActivity : AppCompatActivity() {
         // Camera button
         cameraButton.setOnClickListener {
             cameraPicker.launch(null)
+        }
+
+        // Video tour buttons
+        videoStatus = findViewById(R.id.videoTourStatus)
+        pickVideoButton = findViewById(R.id.btnPickVideo)
+        recordVideoButton = findViewById(R.id.btnRecordVideo)
+        removeVideoButton = findViewById(R.id.btnRemoveVideo)
+
+        showVideoStatus()
+
+        pickVideoButton.setOnClickListener {
+            videoPicker.launch(
+                PickVisualMediaRequest(
+                    ActivityResultContracts.PickVisualMedia.VideoOnly
+                )
+            )
+        }
+
+        recordVideoButton.setOnClickListener {
+            val (file, uri) = PropertyVideoHelper.createRecordingTarget(this)
+            pendingRecording = file
+
+            try {
+                videoRecorder.launch(uri)
+            } catch (e: Exception) {
+                Log.e("PropertyVideo", "No camera app for video", e)
+                pendingRecording = null
+                file.delete()
+
+                Toast.makeText(
+                    this,
+                    "No camera app available to record video",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        removeVideoButton.setOnClickListener {
+            currentVideoPath = ""
+            showVideoStatus()
         }
 
         // Save property
@@ -274,6 +413,8 @@ class AddEditPropertyActivity : AppCompatActivity() {
             } else {
                 originalProperty?.imageUrl ?: ""
             }
+
+            val videoPath = currentVideoPath
 
             Thread {
                 val previousProperty = originalProperty
@@ -326,7 +467,8 @@ class AddEditPropertyActivity : AppCompatActivity() {
                     longitude = longitude,
                     imageData = imageData,
                     streetAddress = streetAddress,
-                    postalCode = postalCode
+                    postalCode = postalCode,
+                    videoPath = videoPath
                 )
 
                 val success = try {
@@ -347,6 +489,14 @@ class AddEditPropertyActivity : AppCompatActivity() {
                     saveButton.isEnabled = true
 
                     if (success) {
+                        savedSuccessfully = true
+
+                        // Remove video files that are no longer used:
+                        // a replaced original, and any unsaved extras.
+                        (createdVideoPaths + originalVideoPath)
+                            .filter { it != videoPath }
+                            .forEach { PropertyVideoHelper.delete(this, it) }
+
                         Toast.makeText(
                             this,
                             if (isEditMode)
@@ -373,6 +523,15 @@ class AddEditPropertyActivity : AppCompatActivity() {
 
         backButton.setOnClickListener {
             finish()
+        }
+    }
+
+    // Leaving without saving: delete videos added on this screen.
+    override fun onDestroy() {
+        super.onDestroy()
+
+        if (isFinishing && !savedSuccessfully) {
+            createdVideoPaths.forEach { PropertyVideoHelper.delete(this, it) }
         }
     }
 }

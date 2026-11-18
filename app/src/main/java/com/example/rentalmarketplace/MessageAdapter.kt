@@ -21,7 +21,8 @@ class MessageAdapter(
     context: Context,
     messages: List<Message>,
     private val currentUserId: Int,
-    private val messageDAO: MessageDAO
+    private val messageDAO: MessageDAO,
+    private val voicePlayer: VoiceMessagePlayer
 ) : ArrayAdapter<Message>(context, 0, messages) {
 
     override fun getView(
@@ -74,6 +75,33 @@ class MessageAdapter(
             image.setOnClickListener(null)
         }
 
+        // Voice message: play/stop button and its length.
+        val voiceRow = view.findViewById<LinearLayout>(R.id.itemMessageVoice)
+        val voicePlay = view.findViewById<ImageView>(R.id.itemMessageVoicePlay)
+        val voiceLabel = view.findViewById<TextView>(R.id.itemMessageVoiceLabel)
+
+        if (message.hasAudio) {
+            val isPlaying = voicePlayer.playingMessageId == message.id
+            val seconds = (message.audioDurationMs + 500) / 1000
+
+            voiceRow.visibility = View.VISIBLE
+            voicePlay.setImageResource(
+                if (isPlaying) android.R.drawable.ic_media_pause
+                else android.R.drawable.ic_media_play
+            )
+            voicePlay.contentDescription =
+                if (isPlaying) "Stop voice message" else "Play voice message"
+            voiceLabel.text = "%s  %d:%02d".format(
+                if (isPlaying) "Playing…" else "Voice message",
+                seconds / 60,
+                seconds % 60
+            )
+            voiceRow.setOnClickListener { voicePlayer.toggle(message.id) }
+        } else {
+            voiceRow.visibility = View.GONE
+            voiceRow.setOnClickListener(null)
+        }
+
         // A photo-only message has no text to show.
         body.visibility =
             if (message.body.isBlank()) View.GONE else View.VISIBLE
@@ -94,11 +122,15 @@ class MessageAdapter(
             bubble.setBackgroundResource(R.drawable.bg_message_sent)
             body.setTextColor(Color.parseColor("#FFFFFF"))
             time.setTextColor(Color.parseColor("#DBEAFE"))
+            voiceLabel.setTextColor(Color.parseColor("#FFFFFF"))
+            voicePlay.setColorFilter(Color.parseColor("#FFFFFF"))
         } else {
             row.gravity = Gravity.START
             bubble.setBackgroundResource(R.drawable.bg_property_card)
             body.setTextColor(Color.parseColor("#14253D"))
             time.setTextColor(Color.parseColor("#64748B"))
+            voiceLabel.setTextColor(Color.parseColor("#14253D"))
+            voicePlay.setColorFilter(Color.parseColor("#2563EB"))
         }
 
         return view

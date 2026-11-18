@@ -49,6 +49,9 @@ class PropertyDAO(context: Context) {
             ),
             postalCode = cursor.getString(
                 cursor.getColumnIndexOrThrow("postalCode")
+            ),
+            videoPath = cursor.getString(
+                cursor.getColumnIndexOrThrow("videoPath")
             )
         )
     }
@@ -69,6 +72,7 @@ class PropertyDAO(context: Context) {
             put("imageData", property.imageData)
             put("streetAddress", property.streetAddress)
             put("postalCode", property.postalCode)
+            put("videoPath", property.videoPath)
         }
 
         return db.insert(
@@ -244,6 +248,7 @@ class PropertyDAO(context: Context) {
             put("imageData", property.imageData)
             put("streetAddress", property.streetAddress)
             put("postalCode", property.postalCode)
+            put("videoPath", property.videoPath)
         }
 
         return db.update(

@@ -2,16 +2,23 @@ package com.example.rentalmarketplace
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
+import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.MediaController
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.VideoView
 import androidx.appcompat.app.AppCompatActivity
 import coil3.load
 import android.graphics.BitmapFactory
 
 class PropertyDetailsActivity : AppCompatActivity() {
+
+    private var videoTour: VideoView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,6 +101,8 @@ class PropertyDetailsActivity : AppCompatActivity() {
             )
         }
 
+        setUpVideoTour(property.videoPath)
+
         // Start (or continue) a conversation with this listing's landlord.
         val currentUserId = getSharedPreferences("UserSession", MODE_PRIVATE)
             .getInt("USER_ID", -1)
@@ -124,5 +133,77 @@ class PropertyDetailsActivity : AppCompatActivity() {
             finish()
         }
 
+    }
+
+    // VIDEO: plays the listing's video tour with Android's VideoView and
+    // MediaController (play/pause, seek bar, time).
+    private fun setUpVideoTour(videoPath: String) {
+        if (!PropertyVideoHelper.exists(videoPath)) return
+
+        val card = findViewById<View>(R.id.videoTourCard)
+        val frame = findViewById<FrameLayout>(R.id.videoTourFrame)
+        val playOverlay = findViewById<ImageView>(R.id.videoTourPlayOverlay)
+        val video = findViewById<VideoView>(R.id.videoTour)
+
+        videoTour = video
+        card.visibility = View.VISIBLE
+
+        val controller = MediaController(this)
+        controller.setAnchorView(frame)
+        video.setMediaController(controller)
+        video.setVideoPath(videoPath)
+
+        video.setOnPreparedListener {
+            // Show the first frame instead of a black box until played.
+            if (!video.isPlaying) video.seekTo(1)
+        }
+
+        video.setOnCompletionListener {
+            playOverlay.visibility = View.VISIBLE
+        }
+
+        video.setOnErrorListener { _, what, extra ->
+            Log.e("PropertyVideo", "Playback error $what / $extra")
+            card.visibility = View.GONE
+            Toast.makeText(
+                this,
+                "Unable to play video tour",
+                Toast.LENGTH_SHORT
+            ).show()
+            true
+        }
+
+        // Touching the video shows the MediaController, whose own play
+        // button takes over, so the big overlay is no longer needed.
+        video.setOnTouchListener { view, event ->
+            if (event.action == MotionEvent.ACTION_UP) {
+                playOverlay.visibility = View.GONE
+                view.performClick()
+            }
+            false
+        }
+
+        playOverlay.setOnClickListener {
+            playOverlay.visibility = View.GONE
+            video.start()
+            controller.show()
+        }
+    }
+
+    // Pause the tour when the screen is left, and keep the position.
+    override fun onPause() {
+        super.onPause()
+        videoTour?.let {
+            if (it.isPlaying) {
+                it.pause()
+                findViewById<ImageView>(R.id.videoTourPlayOverlay)
+                    .visibility = View.VISIBLE
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        videoTour?.stopPlayback()
     }
 }

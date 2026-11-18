@@ -73,6 +73,17 @@
             android:src="@android:drawable/ic_menu_gallery"
             app:tint="#2563EB" />
 
+        <!-- Tap to start recording a voice message, tap again to send it. -->
+        <ImageButton
+            android:id="@+id/btnRecordVoice"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_property_card"
+            android:contentDescription="Record a voice message"
+            android:src="@android:drawable/ic_btn_speak_now"
+            app:tint="#2563EB" />
+
         <EditText
             android:id="@+id/messageInput"
             android:layout_width="0dp"

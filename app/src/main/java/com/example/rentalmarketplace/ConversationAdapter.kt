@@ -62,7 +62,8 @@ class ConversationAdapter(
 
         // A photo-only message has no text, so describe it instead.
         val previewText =
-            if (message.hasImage && message.body.isBlank()) "📷 Photo"
+            if (message.hasAudio) "🎤 Voice message"
+            else if (message.hasImage && message.body.isBlank()) "📷 Photo"
             else if (message.hasImage) "📷 ${message.body}"
             else message.body
 

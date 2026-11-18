@@ -99,6 +99,59 @@
 
         </LinearLayout>
 
+        <!-- Video tour. Hidden when the listing has no video. -->
+        <LinearLayout
+            android:id="@+id/videoTourCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_property_card"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Video Tour"
+                android:textColor="#14253D"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <FrameLayout
+                android:id="@+id/videoTourFrame"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:layout_marginTop="12dp"
+                android:background="#000000">
+
+                <VideoView
+                    android:id="@+id/videoTour"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:contentDescription="Property video tour" />
+
+                <ImageView
+                    android:id="@+id/videoTourPlayOverlay"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Play video tour"
+                    android:src="@android:drawable/ic_media_play" />
+
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Tap the video to play, pause or seek."
+                android:textColor="#64748B"
+                android:textSize="13sp" />
+
+        </LinearLayout>
+
         <!-- Hidden when the viewer owns this listing -->
         <Button
             android:id="@+id/btnMessageLandlord"

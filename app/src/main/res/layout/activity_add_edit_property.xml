@@ -183,6 +183,67 @@
             android:textColor="#64748B"
             android:textSize="13sp" />
 
+        <!-- Property Video Tour Section -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Video Tour (optional)"
+            android:textColor="#14253D"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/videoTourStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_property_card"
+            android:padding="14dp"
+            android:text="No video tour added"
+            android:textColor="#64748B"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnPickVideo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:backgroundTint="#2563EB"
+                android:text="Choose Video"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnRecordVideo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:backgroundTint="#183B71"
+                android:text="Record Video"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF" />
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnRemoveVideo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:backgroundTint="#E8F0FE"
+            android:text="Remove Video"
+            android:textAllCaps="false"
+            android:textColor="#2563EB"
+            android:visibility="gone" />
+
         <!-- Save Property -->
 
         <Button

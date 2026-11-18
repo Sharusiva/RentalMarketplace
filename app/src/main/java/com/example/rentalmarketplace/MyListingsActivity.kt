@@ -108,6 +108,9 @@ class MyListingsActivity : AppCompatActivity() {
                 )
 
                 if (rowsDeleted > 0) {
+                    // The video tour file is not in the database row.
+                    PropertyVideoHelper.delete(this, property.videoPath)
+
                     Toast.makeText(
                         this,
                         "Property deleted successfully",
