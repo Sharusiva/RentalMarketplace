@@ -147,6 +147,12 @@ class ConversationActivity : AppCompatActivity() {
         }
 
         loadMessages()
+
+        val backButton = findViewById<Button>(R.id.btnBack)
+
+        backButton.setOnClickListener {
+            finish()
+        }
     }
 
     // READ: Show only the messages between these two users.

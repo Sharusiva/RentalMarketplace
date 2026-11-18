@@ -47,6 +47,12 @@ class MyListingsActivity : AppCompatActivity() {
             }
             startActivity(intent)
         }
+
+        val btnBack = findViewById<Button>(R.id.btnBack)
+
+        btnBack.setOnClickListener {
+            finish()
+        }
     }
 
     override fun onResume() {

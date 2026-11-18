@@ -3,6 +3,7 @@ package com.example.rentalmarketplace
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Button
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
@@ -40,6 +41,12 @@ class InboxActivity : AppCompatActivity() {
 
         inboxListView = findViewById(R.id.inboxListView)
         inboxCount = findViewById(R.id.inboxCount)
+
+        val backButton = findViewById<Button>(R.id.btnBack)
+
+        backButton.setOnClickListener {
+            finish()
+        }
     }
 
     override fun onResume() {
